@@ -1,0 +1,5 @@
+FROM ghcr.io/umami-software/umami:3.5.1
+
+WORKDIR /app
+COPY scripts/filter-tracker.mjs ./scripts/filter-tracker.mjs
+RUN node scripts/filter-tracker.mjs public/script.js
