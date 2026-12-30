@@ -6,6 +6,7 @@ import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { Panel } from '@/components/common/Panel';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { useDateRange, useGoalsQuery, useNavigation, useTimezone } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { Goal } from './Goal';
 import { GoalAddButton } from './GoalAddButton';
 
@@ -16,7 +17,8 @@ export function GoalsPage({ websiteId }: { websiteId: string }) {
     dateRange: { startDate, endDate },
   } = useDateRange({ timezone });
   const { pathname } = useNavigation();
-  const isSharePage = pathname.includes('/share/');
+  const website = useWebsite();
+  const isSharePage = pathname.includes('/share/') || website?.isTeamShared;
 
   return (
     <Column gap>

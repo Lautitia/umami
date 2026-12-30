@@ -122,6 +122,7 @@ model Website {
   sessionReplays      SessionReplay[]
   sessionReplaysSaved SessionReplaySaved[]
   heatmapEvents       HeatmapEvent[]
+  teamShares          WebsiteTeamShare[]
 
   @@index([userId])
   @@index([teamId])
@@ -239,14 +240,28 @@ model Team {
   updatedAt         DateTime? @updatedAt @map("updated_at") @db.Timestamptz(6)
   deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
 
-  websites Website[]
-  members  TeamUser[]
-  links    Link[]
-  pixels   Pixel[]
-  boards   Board[]
+  websites       Website[]
+  sharedWebsites WebsiteTeamShare[]
+  members        TeamUser[]
+  links          Link[]
+  pixels         Pixel[]
+  boards         Board[]
 
   @@index([accessCode])
   @@map("team")
+}
+
+model WebsiteTeamShare {
+  websiteId String   @map("website_id") @db.Uuid
+  teamId    String   @map("team_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([websiteId, teamId])
+  @@index([teamId])
+  @@map("website_team_share")
 }
 
 model TeamUser {

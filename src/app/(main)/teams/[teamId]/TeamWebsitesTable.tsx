@@ -24,12 +24,12 @@ export function TeamWebsitesTable({
       </DataColumn>
       <DataColumn id="domain" label={<SortableLabel label={t(labels.domain)} sortKey="domain" />} />
       <DataColumn id="createdBy" label={t(labels.createdBy)}>
-        {(row: any) => row?.createUser?.username}
+        {(row: any) => (row.isTeamShared ? t('teamSharing.badge') : row?.createUser?.username)}
       </DataColumn>
       {allowEdit && (
         <DataColumn id="action" align="end">
           {(row: any) => {
-            if (row?.role === ROLES.teamOwner) {
+            if (row.isTeamShared || row?.role === ROLES.teamOwner) {
               return null;
             }
 

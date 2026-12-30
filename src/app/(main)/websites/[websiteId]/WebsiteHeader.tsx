@@ -1,4 +1,4 @@
-import { Icon, Row, Text } from '@umami/react-zen';
+import { Row, Text } from '@umami/react-zen';
 import { Favicon } from '@/components/common/Favicon';
 import { IconLabel } from '@/components/common/IconLabel';
 import { LinkButton } from '@/components/common/LinkButton';
@@ -33,7 +33,8 @@ export function WebsiteHeader({
       <Row alignItems="center" gap="6" wrap="wrap">
         <ActiveUsers websiteId={website.id} allowLink={allowLink} />
 
-        {showActions && (
+        {website.isTeamShared && <Text color="muted">{t('teamSharing.badge')}</Text>}
+        {showActions && !website.isTeamShared && (
           <LinkButton href={renderUrl(`/websites/${website.id}/settings`, false)}>
             <IconLabel icon={<Edit />}>{t(labels.edit)}</IconLabel>
           </LinkButton>

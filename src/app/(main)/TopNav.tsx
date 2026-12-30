@@ -57,6 +57,7 @@ export function TopNav() {
             </Icon>
             {websiteId && (
               <WebsiteSelect
+                allowTeamShared
                 websiteId={websiteId}
                 teamId={teamId}
                 includeTeams={!teamId}

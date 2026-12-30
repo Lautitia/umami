@@ -14,13 +14,16 @@ import {
   Video,
 } from '@/components/icons';
 import { Funnel, Gauge, Lightning, Magnet, Money, Network, Path, Target } from '@/components/svg';
+import { useWebsiteQuery } from './queries/useWebsiteQuery';
 import { useConfig } from './useConfig';
 import { useMessages } from './useMessages';
 import { useNavigation } from './useNavigation';
 
 export function useWebsiteNavItems(websiteId: string) {
   const { t, labels } = useMessages();
-  const { pathname, renderUrl } = useNavigation();
+  const { pathname, renderUrl, teamId } = useNavigation();
+  const { data: website } = useWebsiteQuery(websiteId);
+  const shared = website?.isTeamShared || (teamId && website?.teamId !== teamId);
   const config = useConfig();
   const resetParams = {
     search: undefined,
@@ -111,12 +114,16 @@ export function useWebsiteNavItems(websiteId: string) {
           icon: <Magnet />,
           path: renderPath('/retention'),
         },
-        {
-          id: 'replays',
-          label: t(labels.replays),
-          icon: <Video />,
-          path: renderPath('/replays'),
-        },
+        ...(!shared
+          ? [
+              {
+                id: 'replays',
+                label: t(labels.replays),
+                icon: <Video />,
+                path: renderPath('/replays'),
+              },
+            ]
+          : []),
         {
           id: 'heatmaps',
           label: t(labels.heatmaps),

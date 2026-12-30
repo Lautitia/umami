@@ -1,4 +1,6 @@
-FROM ghcr.io/umami-software/umami:3.5.1
+# For application changes, pass the image built from this checkout's Dockerfile.
+ARG UMAMI_BASE_IMAGE=ghcr.io/umami-software/umami:3.5.1
+FROM ${UMAMI_BASE_IMAGE}
 
 WORKDIR /app
 COPY scripts/filter-tracker.mjs ./scripts/filter-tracker.mjs

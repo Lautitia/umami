@@ -27,6 +27,7 @@ vi.mock('@/components/hooks', () => ({
   }),
   useMobile: () => ({ isMobile: false }),
   useNavigation: () => ({ router: { push: vi.fn() }, updateParams: vi.fn() }),
+  useWebsite: () => null,
   useShare: () => null,
   useTimezone: () => ({ fromUtc: (date: Date) => date }),
   useWebsiteAnnotationsQuery: (...args: unknown[]) => mockUseWebsiteAnnotationsQuery(...args),
@@ -42,7 +43,10 @@ vi.mock('@/components/input/FilterButtons', () => ({
 
 beforeEach(() => {
   mockUseWebsiteAnnotationsQuery.mockClear();
-  mockUseWebsiteAnnotationsQuery.mockReturnValue({ data: { data: [], count: 0 }, isLoading: false });
+  mockUseWebsiteAnnotationsQuery.mockReturnValue({
+    data: { data: [], count: 0 },
+    isLoading: false,
+  });
 });
 
 test('defaults to the supplied date range and can show all notes', async () => {

@@ -31,7 +31,7 @@ function isBoardShare(auth: Auth | null | undefined) {
 // A signed-in user's own access is checked without the share token. A share token sent
 // alongside a session only grants the share's scope, never the user's level of access.
 async function canUserViewWebsite(auth: Auth | null | undefined, websiteId: string) {
-  return !!auth?.user && canViewWebsite({ user: auth.user }, websiteId);
+  return !!auth?.user && canViewWebsite({ user: auth.user }, websiteId, 'analytics');
 }
 
 function shareTokenIncludesWebsite(auth: Auth | null | undefined, websiteId: string) {
@@ -127,6 +127,9 @@ export async function canViewSharedWebsiteFilters(
 export async function canViewAuthenticatedWebsite(
   auth: Auth | null | undefined,
   websiteId: string,
+  scope: 'direct' | 'analytics' = 'direct',
 ) {
-  return canUserViewWebsite(auth, websiteId);
+  if (scope === 'analytics') return canUserViewWebsite(auth, websiteId);
+  // Export, recordings and public link management are not analytics grants.
+  return !!auth?.user && canViewWebsite({ user: auth.user }, websiteId);
 }

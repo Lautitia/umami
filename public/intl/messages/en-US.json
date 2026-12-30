@@ -1,4 +1,11 @@
 {
+  "teamSharing": {
+    "title": "Team sharing",
+    "description": "Members of these teams can view analytics, including event and session details. They cannot change this website.",
+    "select": "Select a team",
+    "empty": "No other teams available",
+    "badge": "Shared · View only"
+  },
   "label": {
     "12-hour": "12-hour",
     "24-hour": "24-hour",

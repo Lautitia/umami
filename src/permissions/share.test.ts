@@ -132,7 +132,7 @@ test('canViewWebsiteSectionRows defers to website access for logged-in users', a
   await expect(
     canViewWebsiteSectionRows({ user: { id: 'user-1' } } as any, 'website-1', 'events'),
   ).resolves.toBe(true);
-  expect(canViewWebsite).toHaveBeenCalledWith({ user: { id: 'user-1' } }, 'website-1');
+  expect(canViewWebsite).toHaveBeenCalledWith({ user: { id: 'user-1' } }, 'website-1', 'analytics');
 });
 
 test('canViewWebsiteSection respects section flags on website shares', async () => {
@@ -273,7 +273,11 @@ test('a share token sent with an unrelated session keeps the share scope', async
   await expect(canViewWebsiteSection(auth, 'website-1', 'overview')).resolves.toBe(true);
   await expect(canViewWebsiteSection(auth, 'website-1', 'sessions')).resolves.toBe(false);
   await expect(canViewSharedWebsiteFilters(auth, 'website-1')).resolves.toBe(false);
-  expect(canViewWebsite).toHaveBeenCalledWith({ user: { id: 'other-user' } }, 'website-1');
+  expect(canViewWebsite).toHaveBeenCalledWith(
+    { user: { id: 'other-user' } },
+    'website-1',
+    'analytics',
+  );
 });
 
 // Export, replays, heatmaps and the share list are never available through a share link.

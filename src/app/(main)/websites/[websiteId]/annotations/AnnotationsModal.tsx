@@ -20,6 +20,7 @@ import {
   useNavigation,
   useShare,
   useTimezone,
+  useWebsite,
   useWebsiteAnnotationsQuery,
 } from '@/components/hooks';
 import { Edit, Plus } from '@/components/icons';
@@ -49,6 +50,7 @@ export function AnnotationsModal({
   const { fromUtc } = useTimezone();
   const { isMobile } = useMobile();
   const share = useShare();
+  const website = useWebsite();
   const { router, updateParams } = useNavigation();
   const [view, setView] = useState<View>({ mode: 'list' });
   const [page, setPage] = useState(1);
@@ -102,7 +104,7 @@ export function AnnotationsModal({
     <Column gap flexGrow={1}>
       <Row alignItems="center" justifyContent="space-between">
         <Heading size="xl">{t(labels.notes)}</Heading>
-        {!share && (
+        {!share && !website?.isTeamShared && (
           <Button variant="primary" onPress={() => setView({ mode: 'add' })}>
             <Plus />
             {t(labels.addNote)}
@@ -134,7 +136,7 @@ export function AnnotationsModal({
           <DataColumn id="note" label={t(labels.note)}>
             {(row: Annotation) => <Text style={{ whiteSpace: 'pre-wrap' }}>{row.note}</Text>}
           </DataColumn>
-          {!share && (
+          {!share && !website?.isTeamShared && (
             <DataColumn id="action" align="end" width="100px">
               {(row: Annotation) => (
                 <Row>

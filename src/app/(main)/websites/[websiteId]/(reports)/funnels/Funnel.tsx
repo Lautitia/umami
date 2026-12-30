@@ -7,6 +7,7 @@ import {
   useNavigation,
   useOperatorLabels,
 } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { File, User } from '@/components/icons';
 import { SavedDefinitionEditButton } from '@/components/input/SavedDefinitionEditButton';
 import { ChangeLabel } from '@/components/metrics/ChangeLabel';
@@ -38,7 +39,8 @@ export function Funnel({
 }: FunnelProps) {
   const { t, labels } = useMessages();
   const { pathname } = useNavigation();
-  const isSharePage = pathname.includes('/share/');
+  const website = useWebsite();
+  const isSharePage = pathname.includes('/share/') || website?.isTeamShared;
   // The expanded view is a desktop analysis layout, so small screens keep the compact funnel.
   const { isMobile } = useMobile();
   const { data, error, isLoading } = useFunnelQuery({

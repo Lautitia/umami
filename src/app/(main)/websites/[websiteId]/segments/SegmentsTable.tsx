@@ -4,10 +4,12 @@ import { SegmentEditButton } from '@/app/(main)/websites/[websiteId]/segments/Se
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 
 export function SegmentsTable(props: DataTableProps) {
   const { t, labels } = useMessages();
   const { websiteId, renderUrl } = useNavigation();
+  const website = useWebsite();
 
   return (
     <DataTable {...props}>
@@ -21,18 +23,20 @@ export function SegmentsTable(props: DataTableProps) {
       <DataColumn id="created" label={t(labels.created)}>
         {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
       </DataColumn>
-      <DataColumn id="action" align="end" width="100px">
-        {(row: any) => {
-          const { id, name } = row;
+      {!website?.isTeamShared && (
+        <DataColumn id="action" align="end" width="100px">
+          {(row: any) => {
+            const { id, name } = row;
 
-          return (
-            <Row>
-              <SegmentEditButton segmentId={id} websiteId={websiteId} />
-              <SegmentDeleteButton segmentId={id} websiteId={websiteId} name={name} />
-            </Row>
-          );
-        }}
-      </DataColumn>
+            return (
+              <Row>
+                <SegmentEditButton segmentId={id} websiteId={websiteId} />
+                <SegmentDeleteButton segmentId={id} websiteId={websiteId} name={name} />
+              </Row>
+            );
+          }}
+        </DataColumn>
+      )}
     </DataTable>
   );
 }

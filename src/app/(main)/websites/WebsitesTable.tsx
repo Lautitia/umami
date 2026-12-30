@@ -76,9 +76,10 @@ export function WebsitesTable({
       >
         {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
       </DataColumn>
-      {showActions && (
+      {showActions && data.some(row => !row.isTeamShared) && (
         <DataColumn id="action" label=" " align="end" width="48px">
           {(row: any) => {
+            if (row.isTeamShared) return null;
             const websiteId = row.id;
 
             return (

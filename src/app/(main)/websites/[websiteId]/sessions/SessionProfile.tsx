@@ -10,6 +10,8 @@ import {
   Tabs,
   TextField,
 } from '@umami/react-zen';
+import { Avatar } from '@/components/common/Avatar';
+import { LoadingPanel } from '@/components/common/LoadingPanel';
 import {
   useConfig,
   useMessages,
@@ -17,12 +19,11 @@ import {
   useNavigation,
   useWebsiteSessionQuery,
 } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { X } from '@/components/icons';
-import { Avatar } from '@/components/common/Avatar';
-import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { SessionActivity } from './SessionActivity';
-import { SessionDeleteButton } from './SessionDeleteButton';
 import { SessionData } from './SessionData';
+import { SessionDeleteButton } from './SessionDeleteButton';
 import { SessionInfo } from './SessionInfo';
 import { SessionReplaysDataTable } from './SessionReplaysDataTable';
 import { SessionStats } from './SessionStats';
@@ -43,7 +44,8 @@ export function SessionProfile({
   const { t, labels } = useMessages();
   const { isMobile } = useMobile();
   const { pathname } = useNavigation();
-  const isSharePage = pathname.includes('/share/');
+  const website = useWebsite();
+  const isSharePage = pathname.includes('/share/') || website?.isTeamShared;
   const showDeleteButton = Boolean(
     !isSharePage && config?.sessionDeletionEnabled && data?.canDelete,
   );
@@ -66,11 +68,7 @@ export function SessionProfile({
               style={{ position: 'absolute', top: 0, right: 0, zIndex: 1 }}
             >
               {showDeleteButton && (
-                <SessionDeleteButton
-                  websiteId={websiteId}
-                  sessionId={sessionId}
-                  onSave={onClose}
-                />
+                <SessionDeleteButton websiteId={websiteId} sessionId={sessionId} onSave={onClose} />
               )}
               <Button onPress={onClose} variant="quiet">
                 <Icon>
@@ -98,7 +96,7 @@ export function SessionProfile({
               <TabList>
                 <Tab id="activity">{t(labels.activity)}</Tab>
                 <Tab id="properties">{t(labels.properties)}</Tab>
-                {showReplays && <Tab id="replays">{t(labels.replays)}</Tab>}
+                {showReplays && !isSharePage && <Tab id="replays">{t(labels.replays)}</Tab>}
               </TabList>
               <TabPanel id="activity">
                 <SessionActivity
@@ -112,7 +110,7 @@ export function SessionProfile({
               <TabPanel id="properties">
                 <SessionData sessionId={sessionId} websiteId={websiteId} />
               </TabPanel>
-              {showReplays && (
+              {showReplays && !isSharePage && (
                 <TabPanel id="replays" style={{ width: '100%', minWidth: 0, overflowX: 'hidden' }}>
                   <SessionReplaysDataTable websiteId={websiteId} sessionId={sessionId} />
                 </TabPanel>

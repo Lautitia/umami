@@ -5,10 +5,12 @@ import prisma, { getSchema } from '@/lib/prisma';
 import redis from '@/lib/redis';
 import { sanitizeSortFilters } from '@/lib/sort';
 import type { PageResult, QueryFilters } from '@/lib/types';
+import { teamShareForUser } from './websiteTeamShare';
 
 const WEBSITE_SORT_FIELDS = ['name', 'domain', 'createdAt'] as const;
 
 export type WebsiteListItem = Website & {
+  isTeamShared?: boolean;
   shareId: string | null;
   user?: { id: string; username: string } | null;
   createUser?: { id: string; username: string } | null;
@@ -131,11 +133,34 @@ export async function getWebsites(
   return attachShareIdToWebsites(websites);
 }
 
+// Return only analytics metadata, never a public share slug, creator or recorder settings.
+export function teamSharedWebsite({
+  id,
+  name,
+  domain,
+  createdAt,
+  updatedAt,
+  resetAt,
+  teamId,
+}: Website) {
+  return {
+    id,
+    name,
+    domain,
+    createdAt,
+    updatedAt,
+    resetAt,
+    teamId,
+    shareId: null,
+    isTeamShared: true,
+  };
+}
+
 export async function getAllUserWebsitesIncludingTeamAccess(
   userId: string,
   filters?: QueryFilters,
 ) {
-  return getWebsites(
+  const result = await getWebsites(
     {
       where: {
         OR: [
@@ -150,11 +175,21 @@ export async function getAllUserWebsitesIncludingTeamAccess(
               },
             },
           },
+          ...(!process.env.CLOUD_MODE ? [{ teamShares: { some: teamShareForUser(userId) } }] : []),
         ],
+      },
+      include: {
+        team: { select: { members: { where: { userId }, select: { userId: true } } } },
       },
     },
     sanitizeSortFilters(filters, WEBSITE_SORT_FIELDS, { orderBy: 'name' }),
   );
+  return {
+    ...result,
+    data: result.data.map(({ team, ...website }) =>
+      website.teamId && !team?.members.length ? teamSharedWebsite(website) : website,
+    ),
+  };
 }
 
 export async function getUserWebsites(userId: string, filters?: QueryFilters) {
@@ -177,10 +212,21 @@ export async function getUserWebsites(userId: string, filters?: QueryFilters) {
 }
 
 export async function getTeamWebsites(teamId: string, filters?: QueryFilters) {
-  return getWebsites(
+  const result = await getWebsites(
     {
       where: {
-        teamId,
+        OR: [
+          { teamId },
+          ...(!process.env.CLOUD_MODE
+            ? [
+                {
+                  userId: null,
+                  team: { deletedAt: null },
+                  teamShares: { some: { teamId, team: { deletedAt: null } } },
+                },
+              ]
+            : []),
+        ],
       },
       include: {
         createUser: {
@@ -193,6 +239,12 @@ export async function getTeamWebsites(teamId: string, filters?: QueryFilters) {
     },
     filters,
   );
+  return {
+    ...result,
+    data: result.data.map(website =>
+      website.teamId === teamId.toLowerCase() ? website : teamSharedWebsite(website),
+    ),
+  };
 }
 
 export async function createWebsite(
@@ -236,6 +288,7 @@ export async function transferWebsite(
     });
 
     const updated = await tx.website.update({ where: { id: websiteId }, data: owner });
+    await tx.websiteTeamShare.deleteMany({ where: { websiteId } });
 
     if (current?.teamId || current?.userId) {
       await tx.board.updateMany({
@@ -323,6 +376,10 @@ export async function deleteWebsite(websiteId: string) {
         : await tx.website.delete({
             where: { id: websiteId },
           });
+
+      if (cloudMode) {
+        await tx.websiteTeamShare.deleteMany({ where: { websiteId } });
+      }
 
       return website;
     },

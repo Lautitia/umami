@@ -11,7 +11,7 @@ export async function GET(
   const { auth, query, error } = await parseRequest(request, heatmapQuerySchema);
   if (error) return error();
   const { websiteId } = await params;
-  if (!(await canViewAuthenticatedWebsite(auth, websiteId))) return unauthorized();
+  if (!(await canViewAuthenticatedWebsite(auth, websiteId, 'analytics'))) return unauthorized();
   const filters = await getQueryFilters(query, websiteId);
   const parameters = { ...query, ...filters } as HeatmapParameters;
   return json(await getHeatmap(websiteId, parameters));

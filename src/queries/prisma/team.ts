@@ -226,6 +226,7 @@ export async function deleteTeam(teamId: string) {
           id: teamId,
         },
       }),
+      client.websiteTeamShare.deleteMany({ where: { teamId } }),
       client.share.deleteMany({ where: { entityId: { in: entityIds } } }),
       // deletedAt: null avoids restamping rows that were already soft-deleted earlier.
       client.link.updateMany({

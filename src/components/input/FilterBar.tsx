@@ -10,6 +10,7 @@ import {
   useNavigation,
   useWebsiteSegmentQuery,
 } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { Bookmark, X } from '@/components/icons';
 import {
   isSearchOperator,
@@ -26,7 +27,9 @@ export function FilterBar({ websiteId }: { websiteId?: string }) {
   const { filters, eventPropertyFilters, sessionPropertyFilters, operatorLabels } = useFilters();
   const { data, isLoading } = useWebsiteSegmentQuery(websiteId, segment || cohort);
   const [showSaveSegment, setShowSaveSegment] = useState(false);
+  const website = useWebsite();
   const canSaveSegment =
+    !website?.isTeamShared &&
     !!websiteId &&
     (filters.length > 0 || sessionPropertyFilters.length > 0) &&
     eventPropertyFilters.length === 0 &&

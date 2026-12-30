@@ -1,6 +1,7 @@
 import { Column, Grid, Icon, ProgressBar, Row, Text } from '@umami/react-zen';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useGoalQuery, useMessages, useMobile, useNavigation } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { File, User } from '@/components/icons';
 import { SavedDefinitionEditButton } from '@/components/input/SavedDefinitionEditButton';
 import { Lightning } from '@/components/svg';
@@ -40,7 +41,8 @@ export function Goal({
 }: GoalProps) {
   const { t, labels } = useMessages();
   const { pathname } = useNavigation();
-  const isSharePage = pathname.includes('/share/');
+  const website = useWebsite();
+  const isSharePage = pathname.includes('/share/') || website?.isTeamShared;
   // The expanded view is a desktop analysis layout, so small screens keep the compact goal.
   const { isMobile } = useMobile();
   const { data, error, isLoading, isFetching } = useGoalQuery({

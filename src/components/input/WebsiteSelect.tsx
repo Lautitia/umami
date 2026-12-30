@@ -14,6 +14,7 @@ export function WebsiteSelect({
   teamId,
   onChange,
   includeTeams,
+  allowTeamShared = false,
   isCollapsed,
   buttonProps,
   listProps,
@@ -22,6 +23,7 @@ export function WebsiteSelect({
   websiteId?: string;
   teamId?: string;
   includeTeams?: boolean;
+  allowTeamShared?: boolean;
   isCollapsed?: boolean;
 } & SelectProps) {
   const { t, labels, messages } = useMessages();
@@ -33,7 +35,9 @@ export function WebsiteSelect({
     { userId: user?.id, teamId },
     { search, pageSize: 100, includeTeams: includeTeams || undefined },
   );
-  const listItems: { id: string; name: string }[] = data?.data || [];
+  const listItems: { id: string; name: string }[] = (data?.data || []).filter(
+    item => allowTeamShared || !item.isTeamShared,
+  );
 
   useEffect(() => {
     setName(website?.name);

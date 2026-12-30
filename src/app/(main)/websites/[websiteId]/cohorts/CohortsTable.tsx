@@ -4,11 +4,13 @@ import { CohortEditButton } from '@/app/(main)/websites/[websiteId]/cohorts/Coho
 import { DateDistance } from '@/components/common/DateDistance';
 import Link from '@/components/common/Link';
 import { useMessages, useNavigation } from '@/components/hooks';
+import { useWebsite } from '@/components/hooks/context/useWebsite';
 import { filtersObjectToArray } from '@/lib/params';
 
 export function CohortsTable(props: DataTableProps) {
   const { t, labels } = useMessages();
   const { websiteId, renderUrl } = useNavigation();
+  const website = useWebsite();
 
   return (
     <DataTable {...props}>
@@ -20,22 +22,24 @@ export function CohortsTable(props: DataTableProps) {
       <DataColumn id="created" label={t(labels.created)}>
         {(row: any) => <DateDistance date={new Date(row.createdAt)} />}
       </DataColumn>
-      <DataColumn id="action" align="end" width="100px">
-        {(row: any) => {
-          const { id, name, parameters } = row;
+      {!website?.isTeamShared && (
+        <DataColumn id="action" align="end" width="100px">
+          {(row: any) => {
+            const { id, name, parameters } = row;
 
-          return (
-            <Row>
-              <CohortEditButton
-                cohortId={id}
-                websiteId={websiteId}
-                filters={filtersObjectToArray(parameters)}
-              />
-              <CohortDeleteButton cohortId={id} websiteId={websiteId} name={name} />
-            </Row>
-          );
-        }}
-      </DataColumn>
+            return (
+              <Row>
+                <CohortEditButton
+                  cohortId={id}
+                  websiteId={websiteId}
+                  filters={filtersObjectToArray(parameters)}
+                />
+                <CohortDeleteButton cohortId={id} websiteId={websiteId} name={name} />
+              </Row>
+            );
+          }}
+        </DataColumn>
+      )}
     </DataTable>
   );
 }

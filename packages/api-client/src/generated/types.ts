@@ -3042,6 +3042,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/websites/{websiteId}/team-shares': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List current and eligible read-only teams */
+    get: operations['getWebsiteTeamShares'];
+    put?: never;
+    /** Grant or revoke read-only team access */
+    post: operations['changeWebsiteTeamShare'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/websites/{websiteId}/transfer': {
     parameters: {
       query?: never;
@@ -24949,6 +24967,81 @@ export interface operations {
            */
           'application/json': components['schemas']['ApiError'];
         };
+      };
+    };
+  };
+  getWebsiteTeamShares: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Teams */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            available: {
+              /**
+               * Format: uuid
+               * @description Unique identifier of the resource.
+               */
+              id: string;
+              /** @description Display name of the resource. */
+              name: string;
+            }[];
+            shared: {
+              /**
+               * Format: uuid
+               * @description Unique identifier of the resource.
+               */
+              id: string;
+              /** @description Display name of the resource. */
+              name: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  changeWebsiteTeamShare: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the website. */
+        websiteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          action: 'add' | 'remove';
+          /**
+           * Format: uuid
+           * @description ID of the associated team.
+           */
+          teamId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Access updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

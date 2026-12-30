@@ -76,6 +76,14 @@ describe('team website access', () => {
                 },
               },
             },
+            {
+              teamShares: {
+                some: {
+                  team: { deletedAt: null, members: { some: { userId: 'team-user' } } },
+                  website: { deletedAt: null, userId: null, team: { deletedAt: null } },
+                },
+              },
+            },
           ],
           deletedAt: null,
         },
@@ -165,6 +173,7 @@ function createDeleteTx(calls: string[]) {
         calls.push('annotation');
       }),
     },
+    websiteTeamShare: { deleteMany: vi.fn() },
     share: {
       deleteMany: vi.fn(async () => {
         calls.push('share');
@@ -328,6 +337,7 @@ describe('website cache invalidation', () => {
 describe('transferWebsite', () => {
   const tx = {
     website: { findUnique: vi.fn(), update: vi.fn() },
+    websiteTeamShare: { deleteMany: vi.fn() },
     board: { updateMany: vi.fn() },
   };
 
@@ -345,6 +355,9 @@ describe('transferWebsite', () => {
 
     await transferWebsite('website-1', { userId: 'user-1', teamId: null });
 
+    expect(tx.websiteTeamShare.deleteMany).toHaveBeenCalledWith({
+      where: { websiteId: 'website-1' },
+    });
     expect(tx.website.update).toHaveBeenCalledWith({
       where: { id: 'website-1' },
       data: { userId: 'user-1', teamId: null },

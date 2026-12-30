@@ -17,7 +17,7 @@ export async function errorAccess(
   if (parsed.error) return { response: parsed.error() };
   const allowed = write
     ? await canUpdateWebsite(parsed.auth, params.websiteId)
-    : await canViewAuthenticatedWebsite(parsed.auth, params.websiteId);
+    : await canViewAuthenticatedWebsite(parsed.auth, params.websiteId, 'analytics');
   if (!allowed) return { response: unauthorized() };
   const website = await prisma.client.website.findUnique({ where: { id: params.websiteId } });
   if (!website || website.deletedAt) return { response: notFound() };
